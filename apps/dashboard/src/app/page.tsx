@@ -1789,6 +1789,7 @@ import {
   Gauge,
   Bug,
   Layers,
+  Check,
 } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
@@ -1944,8 +1945,15 @@ function isLocalhostUrl(value: string) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Small helpers                                                       */
+/* Design tokens + helpers                                             */
 /* ------------------------------------------------------------------ */
+
+const surface =
+  "rounded-2xl border border-white/10 bg-[#111a2b] shadow-[0_1px_0_rgba(255,255,255,0.04)_inset,0_10px_30px_-15px_rgba(0,0,0,0.6)]";
+
+const sectionTitle = "text-xl font-bold tracking-tight";
+const eyebrow =
+  "text-[11px] font-semibold uppercase tracking-[0.14em]";
 
 function scoreTone(score: number | null) {
   if (score === null) return "slate" as const;
@@ -1962,6 +1970,7 @@ const toneText: Record<string, string> = {
   blue: "text-blue-400",
   purple: "text-purple-400",
   cyan: "text-cyan-400",
+  orange: "text-orange-400",
 };
 
 const toneBg: Record<string, string> = {
@@ -1972,6 +1981,7 @@ const toneBg: Record<string, string> = {
   blue: "bg-blue-500",
   purple: "bg-purple-500",
   cyan: "bg-cyan-500",
+  orange: "bg-orange-500",
 };
 
 const toneRing: Record<string, string> = {
@@ -1982,6 +1992,18 @@ const toneRing: Record<string, string> = {
   blue: "stroke-blue-500",
   purple: "stroke-purple-500",
   cyan: "stroke-cyan-500",
+  orange: "stroke-orange-500",
+};
+
+const toneSoft: Record<string, string> = {
+  slate: "bg-slate-500/10 text-slate-300",
+  emerald: "bg-emerald-500/10 text-emerald-300",
+  amber: "bg-amber-500/10 text-amber-300",
+  red: "bg-red-500/10 text-red-300",
+  blue: "bg-blue-500/10 text-blue-300",
+  purple: "bg-purple-500/10 text-purple-300",
+  cyan: "bg-cyan-500/10 text-cyan-300",
+  orange: "bg-orange-500/10 text-orange-300",
 };
 
 /* ------------------------------------------------------------------ */
@@ -2037,7 +2059,11 @@ export default function Home() {
     (result?.consoleErrors.length ?? 0) + (result?.failedRequests.length ?? 0);
 
   const localhostPresets = useMemo(
-    () => ["http://localhost:3000", "http://localhost:5173", "http://127.0.0.1:8080"],
+    () => [
+      "http://localhost:3000",
+      "http://localhost:5173",
+      "http://127.0.0.1:8080",
+    ],
     []
   );
 
@@ -2046,19 +2072,23 @@ export default function Home() {
       {/* Ambient background glow */}
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[520px] bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.18),transparent_60%)]"
+        className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[560px] bg-[radial-gradient(ellipse_at_top,rgba(59,130,246,0.20),transparent_60%)]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[320px] bg-[radial-gradient(ellipse_at_top_center,rgba(34,211,238,0.10),transparent_65%)]"
       />
 
       <div className="mx-auto max-w-7xl px-5 py-7 sm:px-8">
         {/* Header */}
-        <header className="sticky top-0 z-20 -mx-5 mb-2 border-b border-white/10 bg-[#080d19]/80 px-5 py-3 backdrop-blur-md sm:-mx-8 sm:px-8">
+        <header className="sticky top-0 z-20 -mx-5 mb-2 border-b border-white/10 bg-[#080d19]/80 px-5 py-3 backdrop-blur-xl sm:-mx-8 sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-900/40">
+              <div className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-900/40 ring-1 ring-white/10">
                 <ShieldCheck size={24} />
                 <span className="absolute -right-0.5 -top-0.5 flex h-3 w-3">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-400" />
+                  <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-[#080d19]" />
                 </span>
               </div>
 
@@ -2088,8 +2118,12 @@ export default function Home() {
 
           <h2 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl md:text-5xl">
             Find problems before{" "}
-            <span className="bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">
+            <span className="relative inline-block bg-gradient-to-r from-blue-400 via-cyan-300 to-blue-400 bg-clip-text text-transparent">
               your users do.
+              <span
+                aria-hidden
+                className="absolute inset-x-0 -bottom-1 h-px bg-gradient-to-r from-transparent via-blue-400/60 to-transparent"
+              />
             </span>
           </h2>
 
@@ -2109,9 +2143,13 @@ export default function Home() {
             ].map(({ icon: Icon, label, tone }) => (
               <span
                 key={label}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-300"
+                className="group inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-slate-300 transition hover:border-white/20 hover:bg-white/10"
               >
-                <Icon size={13} className={toneText[tone] ?? toneText.blue} />
+                <span
+                  className={`flex h-5 w-5 items-center justify-center rounded-full ${toneSoft[tone]}`}
+                >
+                  <Icon size={12} />
+                </span>
                 {label}
               </span>
             ))}
@@ -2119,9 +2157,9 @@ export default function Home() {
         </section>
 
         {/* Scan Form */}
-        <section className="rounded-2xl border border-white/10 bg-[#111a2b] p-5 shadow-xl shadow-black/30 sm:p-7">
+        <section className={`${surface} p-5 sm:p-7`}>
           <div className="mb-5 flex items-center gap-3">
-            <div className="rounded-lg bg-blue-500/10 p-2.5 text-blue-400">
+            <div className="rounded-lg bg-blue-500/10 p-2.5 text-blue-400 ring-1 ring-inset ring-blue-500/20">
               <Globe2 size={21} />
             </div>
 
@@ -2142,7 +2180,7 @@ export default function Home() {
             </label>
 
             <div className="flex flex-col gap-3 sm:flex-row">
-              <div className="flex flex-1 items-center gap-3 rounded-xl border border-white/10 bg-[#080d19] px-4 transition focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20">
+              <div className="flex flex-1 items-center gap-3 rounded-xl border border-white/10 bg-[#080d19] px-4 transition focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/25">
                 <Search size={19} className="shrink-0 text-slate-500" />
 
                 <input
@@ -2159,7 +2197,7 @@ export default function Home() {
               <button
                 type="submit"
                 disabled={loading}
-                className="group flex h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 text-sm font-semibold shadow-lg shadow-blue-900/30 transition hover:bg-blue-500 hover:shadow-blue-800/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 disabled:cursor-not-allowed disabled:opacity-60"
+                className="group flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-blue-500 to-blue-600 px-6 text-sm font-semibold shadow-lg shadow-blue-900/40 transition hover:from-blue-400 hover:to-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111a2b] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <>
@@ -2178,22 +2216,32 @@ export default function Home() {
             {/* Quick presets */}
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500">
               <span className="text-slate-500">Quick pick:</span>
-              {localhostPresets.map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => setUrl(preset)}
-                  className="rounded-md border border-white/10 bg-white/5 px-2 py-1 font-mono text-[11px] text-slate-300 transition hover:border-blue-500/40 hover:bg-blue-500/10 hover:text-blue-300"
-                >
-                  {preset}
-                </button>
-              ))}
+              {localhostPresets.map((preset) => {
+                const active = preset === url;
+                return (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setUrl(preset)}
+                    aria-pressed={active}
+                    className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[11px] transition ${
+                      active
+                        ? "border-blue-500/40 bg-blue-500/15 text-blue-200"
+                        : "border-white/10 bg-white/5 text-slate-300 hover:border-blue-500/40 hover:bg-blue-500/10 hover:text-blue-300"
+                    }`}
+                  >
+                    {active && <Check size={11} />}
+                    {preset}
+                  </button>
+                );
+              })}
             </div>
           </form>
 
           {error && (
             <div
               role="alert"
+              aria-live="polite"
               className="mt-4 flex items-start gap-3 rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-300"
             >
               <AlertCircle size={19} className="mt-0.5 shrink-0" />
@@ -2202,10 +2250,17 @@ export default function Home() {
           )}
 
           {loading && (
-            <div className="mt-5 rounded-xl border border-blue-500/20 bg-blue-500/10 p-4">
-              <div className="flex items-center gap-3 text-sm text-blue-300">
+            <div
+              aria-live="polite"
+              className="mt-5 rounded-xl border border-blue-500/20 bg-blue-500/10 p-4"
+            >
+              <div className="flex items-center gap-3 text-sm text-blue-200">
                 <Loader2 size={19} className="animate-spin" />
                 Running a full audit — this may take a little longer…
+              </div>
+
+              <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/10">
+                <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-transparent via-blue-400 to-transparent [animation:shimmer_1.5s_ease-in-out_infinite] motion-safe:animate-pulse" />
               </div>
 
               <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
@@ -2230,7 +2285,7 @@ export default function Home() {
 
         {/* Results */}
         {result && (
-          <section className="mt-10 space-y-6 duration-500 animate-in fade-in slide-in-from-bottom-2">
+          <section className="mt-10 space-y-6 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-500">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2 text-emerald-400">
@@ -2276,14 +2331,16 @@ export default function Home() {
             </div>
 
             {/* SEO */}
-            <section className="rounded-2xl border border-white/10 bg-[#111a2b] p-5 sm:p-7">
+            <section className={`${surface} p-5 sm:p-7`}>
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2 text-blue-400">
                     <Search size={19} />
-                    <span className="text-sm font-semibold">SEO ANALYSIS</span>
+                    <span className={`${eyebrow} text-blue-400`}>
+                      SEO Analysis
+                    </span>
                   </div>
-                  <h4 className="mt-2 text-xl font-bold">SEO Audit Score</h4>
+                  <h4 className={`mt-2 ${sectionTitle}`}>SEO Audit Score</h4>
                   <p className="mt-1 text-sm text-slate-400">
                     Based on {result.seo.totalChecks} automated checks
                   </p>
@@ -2293,12 +2350,13 @@ export default function Home() {
                   <ScoreRing
                     value={result.seo.score}
                     tone="blue"
-                    size={84}
+                    size={88}
                     label="SEO"
                   />
                   <div className="text-right">
                     <p className="text-xs text-slate-400">
-                      {result.seo.passedChecks} of {result.seo.totalChecks} passed
+                      {result.seo.passedChecks} of {result.seo.totalChecks}{" "}
+                      passed
                     </p>
                   </div>
                 </div>
@@ -2306,7 +2364,7 @@ export default function Home() {
 
               <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/10">
                 <div
-                  className="h-full rounded-full bg-blue-500 transition-all"
+                  className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-700"
                   style={{
                     width: `${Math.min(100, Math.max(0, result.seo.score))}%`,
                   }}
@@ -2340,7 +2398,7 @@ export default function Home() {
 
             {/* Page info + headings */}
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-              <div className="rounded-2xl border border-white/10 bg-[#111a2b] p-5">
+              <div className={`${surface} p-5`}>
                 <div className="mb-5 flex items-center gap-2">
                   <FileSearch size={19} className="text-blue-400" />
                   <h4 className="font-semibold">Page information</h4>
@@ -2361,7 +2419,7 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-[#111a2b] p-5">
+              <div className={`${surface} p-5`}>
                 <div className="mb-5 flex items-center gap-2">
                   <Activity size={19} className="text-purple-400" />
                   <h4 className="font-semibold">Page headings</h4>
@@ -2390,7 +2448,7 @@ export default function Home() {
             </div>
 
             {/* Images */}
-            <div className="rounded-2xl border border-white/10 bg-[#111a2b] p-5">
+            <div className={`${surface} p-5`}>
               <div className="mb-5 flex items-center gap-2">
                 <ImageIcon size={19} className="text-blue-400" />
                 <h4 className="font-semibold">
@@ -2434,7 +2492,7 @@ export default function Home() {
             </div>
 
             {/* Links */}
-            <div className="rounded-2xl border border-white/10 bg-[#111a2b] p-5">
+            <div className={`${surface} p-5`}>
               <div className="mb-5 flex items-center gap-2">
                 <Link2 size={19} className="text-blue-400" />
                 <h4 className="font-semibold">
@@ -2478,8 +2536,8 @@ export default function Home() {
               </div>
               <p className="mt-1 text-xs leading-5 text-slate-400">
                 AuditorAI can discover internal pages and generate
-                page-by-page SEO reports. AI-powered recommendations are
-                planned for a future update.
+                page-by-page SEO reports. AI-powered recommendations are planned
+                for a future update.
               </p>
             </div>
 
@@ -2494,8 +2552,8 @@ export default function Home() {
 
         {/* Initial state */}
         {!result && !loading && (
-          <section className="mt-8 rounded-2xl border border-dashed border-white/10 py-12 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-500/10 text-blue-400">
+          <section className="mt-8 rounded-2xl border border-dashed border-white/10 bg-white/[0.02] py-12 text-center">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-500/10 text-blue-400 ring-1 ring-inset ring-blue-500/20">
               <FileSearch size={27} />
             </div>
             <h3 className="font-semibold">Ready to audit your website?</h3>
@@ -2537,7 +2595,10 @@ function ScoreRing({
   const offset = circumference - (safe / 100) * circumference;
 
   return (
-    <div className="relative" style={{ width: size, height: size }}>
+    <div
+      className="relative shrink-0 drop-shadow-[0_0_12px_rgba(59,130,246,0.18)]"
+      style={{ width: size, height: size }}
+    >
       <svg width={size} height={size} className="-rotate-90">
         <circle
           cx={size / 2}
@@ -2561,7 +2622,9 @@ function ScoreRing({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className={`text-base font-bold ${toneText[tone]}`}>
+        <span
+          className={`tabular-nums text-base font-bold ${toneText[tone]}`}
+        >
           {value ?? "N/A"}
         </span>
         {label && (
@@ -2585,7 +2648,7 @@ function EmptyState({ message }: { message: string }) {
 
 function EmptySuccess({ message }: { message: string }) {
   return (
-    <div className="flex items-center gap-2 rounded-xl bg-emerald-500/10 p-4 text-sm text-emerald-400">
+    <div className="flex items-center gap-2 rounded-xl border border-emerald-500/15 bg-emerald-500/10 p-4 text-sm text-emerald-400">
       <CheckCircle2 size={18} />
       {message}
     </div>
@@ -2598,21 +2661,21 @@ function EmptySuccess({ message }: { message: string }) {
 
 function CrawlSection({ crawl }: { crawl: CrawlResult }) {
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#111a2b] p-5 sm:p-7">
+    <section className={`${surface} p-5 sm:p-7`}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-blue-400">
             <Globe2 size={20} />
-            <span className="text-sm font-semibold">
-              WEBSITE CRAWLING ANALYSIS
+            <span className={`${eyebrow} text-blue-400`}>
+              Website Crawling Analysis
             </span>
           </div>
-          <h4 className="mt-2 text-xl font-bold">Website Crawl Report</h4>
+          <h4 className={`mt-2 ${sectionTitle}`}>Website Crawl Report</h4>
           <p className="mt-1 text-sm text-slate-400">
             Internal pages discovered and analyzed automatically
           </p>
         </div>
-        <span className="rounded-full bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-400">
+        <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-400">
           Crawl completed
         </span>
       </div>
@@ -2647,13 +2710,13 @@ function CrawlSection({ crawl }: { crawl: CrawlResult }) {
       <div className="mt-6">
         <div className="mb-2 flex items-center justify-between text-xs">
           <span className="text-slate-400">Pages scanned</span>
-          <span className="font-semibold text-slate-300">
+          <span className="font-semibold tabular-nums text-slate-300">
             {crawl.pagesScanned} of {crawl.maxPages}
           </span>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-white/10">
           <div
-            className="h-full rounded-full bg-blue-500 transition-all"
+            className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-700"
             style={{
               width: `${
                 crawl.maxPages > 0
@@ -2690,7 +2753,7 @@ function CrawlSection({ crawl }: { crawl: CrawlResult }) {
             <AlertCircle size={18} className="text-red-400" />
             <h5 className="font-semibold">Broken Pages</h5>
           </div>
-          <span className="rounded-full bg-red-500/10 px-3 py-1 text-xs font-semibold text-red-400">
+          <span className="rounded-full border border-red-500/20 bg-red-500/10 px-3 py-1 text-xs font-semibold text-red-400">
             {crawl.brokenPagesCount} found
           </span>
         </div>
@@ -2702,7 +2765,7 @@ function CrawlSection({ crawl }: { crawl: CrawlResult }) {
             {crawl.brokenPages.map((page, index) => (
               <div
                 key={`${page.url}-${index}`}
-                className="rounded-xl border border-red-500/10 bg-red-500/5 p-4"
+                className="rounded-xl border border-red-500/15 border-l-4 border-l-red-500 bg-red-500/5 p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="rounded-md bg-red-500/10 px-2 py-1 text-xs font-semibold text-red-400">
@@ -2731,9 +2794,9 @@ function CrawlSection({ crawl }: { crawl: CrawlResult }) {
       )}
 
       <p className="mt-5 text-xs leading-5 text-slate-500">
-        Crawling is limited by the scanner&apos;s configured maximum page
-        count. A page reported as broken indicates a failed page visit or HTTP
-        error detected by the crawler.
+        Crawling is limited by the scanner&apos;s configured maximum page count.
+        A page reported as broken indicates a failed page visit or HTTP error
+        detected by the crawler.
       </p>
     </section>
   );
@@ -2749,17 +2812,17 @@ function CrawlStat({
   color: "blue" | "purple" | "green" | "red";
 }) {
   const colors = {
-    blue: "text-blue-400 bg-blue-500/10",
-    purple: "text-purple-400 bg-purple-500/10",
-    green: "text-emerald-400 bg-emerald-500/10",
-    red: "text-red-400 bg-red-500/10",
+    blue: "text-blue-400 bg-blue-500/10 ring-blue-500/20",
+    purple: "text-purple-400 bg-purple-500/10 ring-purple-500/20",
+    green: "text-emerald-400 bg-emerald-500/10 ring-emerald-500/20",
+    red: "text-red-400 bg-red-500/10 ring-red-500/20",
   };
 
   return (
-    <div className="rounded-xl border border-white/5 bg-white/[0.03] p-4 transition hover:border-white/10">
+    <div className="rounded-xl border border-white/5 bg-white/[0.03] p-4 transition hover:border-white/10 hover:bg-white/[0.05]">
       <p className="text-xs text-slate-400">{label}</p>
       <p
-        className={`mt-2 inline-flex rounded-lg px-2.5 py-1 text-2xl font-bold ${colors[color]}`}
+        className={`mt-2 inline-flex rounded-lg px-2.5 py-1 text-2xl font-bold tabular-nums ring-1 ring-inset ${colors[color]}`}
       >
         {value}
       </p>
@@ -2787,12 +2850,17 @@ function CrawledPageCard({ page }: { page: CrawledPage }) {
         </div>
         <div className="flex items-center gap-3">
           <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
               successful
                 ? "bg-emerald-500/10 text-emerald-400"
                 : "bg-red-500/10 text-red-400"
             }`}
           >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                successful ? "bg-emerald-400" : "bg-red-400"
+              }`}
+            />
             HTTP {page.status ?? "Error"}
           </span>
           <ChevronDown
@@ -2806,26 +2874,26 @@ function CrawledPageCard({ page }: { page: CrawledPage }) {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="rounded-lg bg-white/5 p-3">
             <p className="text-xs text-slate-500">SEO score</p>
-            <p className="mt-1 text-xl font-bold text-blue-400">
+            <p className="mt-1 text-xl font-bold tabular-nums text-blue-400">
               {page.seoScore === null ? "N/A" : `${page.seoScore}/100`}
             </p>
           </div>
           <div className="rounded-lg bg-white/5 p-3">
             <p className="text-xs text-slate-500">SEO issues</p>
-            <p className="mt-1 text-xl font-bold text-amber-400">
+            <p className="mt-1 text-xl font-bold tabular-nums text-amber-400">
               {page.seoIssues}
             </p>
           </div>
           <div className="rounded-lg bg-white/5 p-3">
             <p className="text-xs text-slate-500">Internal links</p>
-            <p className="mt-1 text-xl font-bold text-purple-400">
+            <p className="mt-1 text-xl font-bold tabular-nums text-purple-400">
               {page.internalLinksFound}
             </p>
           </div>
         </div>
 
         {page.error && (
-          <div className="rounded-lg bg-red-500/5 p-3">
+          <div className="rounded-lg border border-red-500/10 bg-red-500/5 p-3">
             <p className="text-xs font-semibold text-red-400">Page error</p>
             <p className="mt-1 break-words text-sm text-slate-300">
               {page.error}
@@ -2857,43 +2925,47 @@ function ResponsiveSection({
   };
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#111a2b] p-5 sm:p-7">
+    <section className={`${surface} p-5 sm:p-7`}>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-cyan-400">
             <Monitor size={20} />
-            <span className="text-sm font-semibold">
-              RESPONSIVE DESIGN ANALYSIS
+            <span className={`${eyebrow} text-cyan-400`}>
+              Responsive Design Analysis
             </span>
           </div>
-          <h4 className="mt-2 text-xl font-bold">Responsive Testing</h4>
+          <h4 className={`mt-2 ${sectionTitle}`}>Responsive Testing</h4>
           <p className="mt-1 text-sm text-slate-400">
             Layout and horizontal overflow checks across different screen sizes
           </p>
         </div>
         <div className="text-right">
-          <p className="text-3xl font-bold text-cyan-400">{responsive.length}</p>
+          <p className="text-3xl font-bold tabular-nums text-cyan-400">
+            {responsive.length}
+          </p>
           <p className="text-xs text-slate-400">Viewports tested</p>
         </div>
       </div>
 
       {responsive.length === 0 ? (
-        <div className="mt-6 rounded-xl bg-amber-500/10 p-4 text-sm text-amber-300">
+        <div className="mt-6 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm text-amber-300">
           Responsive results are not available in this scan response. Please
           check that the scanner API returns the responsive property.
         </div>
       ) : (
         <>
           <div className="mt-6 grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-emerald-500/10 bg-emerald-500/5 p-4">
+            <div className="rounded-xl border border-emerald-500/15 bg-emerald-500/5 p-4">
               <p className="text-xs text-slate-400">Passed</p>
-              <p className="mt-2 text-2xl font-bold text-emerald-400">
+              <p className="mt-2 text-2xl font-bold tabular-nums text-emerald-400">
                 {passed}
               </p>
             </div>
-            <div className="rounded-xl border border-red-500/10 bg-red-500/5 p-4">
+            <div className="rounded-xl border border-red-500/15 bg-red-500/5 p-4">
               <p className="text-xs text-slate-400">Failed</p>
-              <p className="mt-2 text-2xl font-bold text-red-400">{failed}</p>
+              <p className="mt-2 text-2xl font-bold tabular-nums text-red-400">
+                {failed}
+              </p>
             </div>
           </div>
 
@@ -2906,30 +2978,35 @@ function ResponsiveSection({
               return (
                 <div
                   key={`${item.viewport.name}-${item.viewport.width}`}
-                  className="rounded-xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-white/20"
+                  className="rounded-xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-white/20 hover:bg-white/[0.05]"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="rounded-lg bg-cyan-500/10 p-2.5 text-cyan-400">
+                      <div className="rounded-lg bg-cyan-500/10 p-2.5 text-cyan-400 ring-1 ring-inset ring-cyan-500/20">
                         <Icon size={21} />
                       </div>
                       <div>
                         <h5 className="font-semibold text-slate-200">
                           {item.viewport.name}
                         </h5>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs tabular-nums text-slate-500">
                           {item.viewport.width} × {item.viewport.height}
                         </p>
                       </div>
                     </div>
 
                     <span
-                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
                         passedViewport
                           ? "bg-emerald-500/10 text-emerald-400"
                           : "bg-red-500/10 text-red-400"
                       }`}
                     >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          passedViewport ? "bg-emerald-400" : "bg-red-400"
+                        }`}
+                      />
                       {passedViewport ? "Passed" : "Overflow detected"}
                     </span>
                   </div>
@@ -2940,7 +3017,7 @@ function ResponsiveSection({
                         Responsive score
                       </span>
                       <span
-                        className={`text-lg font-bold ${
+                        className={`text-lg font-bold tabular-nums ${
                           passedViewport ? "text-emerald-400" : "text-red-400"
                         }`}
                       >
@@ -2949,7 +3026,7 @@ function ResponsiveSection({
                     </div>
                     <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/10">
                       <div
-                        className={`h-full rounded-full ${
+                        className={`h-full rounded-full transition-all duration-700 ${
                           passedViewport ? "bg-emerald-500" : "bg-red-500"
                         }`}
                         style={{
@@ -2962,13 +3039,13 @@ function ResponsiveSection({
                   <div className="mt-5 grid grid-cols-2 gap-3">
                     <div className="rounded-lg bg-white/5 p-3">
                       <p className="text-xs text-slate-500">Document width</p>
-                      <p className="mt-1 text-sm font-semibold text-slate-200">
+                      <p className="mt-1 text-sm font-semibold tabular-nums text-slate-200">
                         {item.documentWidth}px
                       </p>
                     </div>
                     <div className="rounded-lg bg-white/5 p-3">
                       <p className="text-xs text-slate-500">Document height</p>
-                      <p className="mt-1 text-sm font-semibold text-slate-200">
+                      <p className="mt-1 text-sm font-semibold tabular-nums text-slate-200">
                         {item.documentHeight}px
                       </p>
                     </div>
@@ -2988,8 +3065,8 @@ function ResponsiveSection({
                   </div>
 
                   {item.overflowingElements.length > 0 && (
-                    <details className="group mt-4 overflow-hidden rounded-lg border border-red-500/10 bg-red-500/5">
-                      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 p-3 text-xs font-semibold text-red-300 [&::-webkit-details-marker]:hidden">
+                    <details className="group mt-4 overflow-hidden rounded-lg border border-red-500/15 bg-red-500/5">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 bg-red-500/10 p-3 text-xs font-semibold text-red-300 [&::-webkit-details-marker]:hidden">
                         <span>
                           {item.overflowingElements.length} overflowing
                           element(s)
@@ -3011,7 +3088,7 @@ function ResponsiveSection({
                             <p className="mt-1 text-xs text-slate-400">
                               Tag: {element.tag}
                             </p>
-                            <p className="mt-1 text-xs text-slate-400">
+                            <p className="mt-1 text-xs tabular-nums text-slate-400">
                               Width: {element.width}px · Right edge:{" "}
                               {element.right}px
                             </p>
@@ -3049,23 +3126,23 @@ function PerformanceSection({
   const tone = scoreTone(score);
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#111a2b] p-5 sm:p-7">
+    <section className={`${surface} p-5 sm:p-7`}>
       <div className="flex flex-wrap items-center justify-between gap-5">
         <div>
           <div className="flex items-center gap-2 text-amber-400">
             <Activity size={20} />
-            <span className="text-sm font-semibold">
-              LIGHTHOUSE PERFORMANCE ANALYSIS
+            <span className={`${eyebrow} text-amber-400`}>
+              Lighthouse Performance Analysis
             </span>
           </div>
-          <h4 className="mt-2 text-xl font-bold">Performance Audit</h4>
+          <h4 className={`mt-2 ${sectionTitle}`}>Performance Audit</h4>
           <p className="mt-1 text-sm text-slate-400">
             Website speed and loading performance powered by Lighthouse
           </p>
         </div>
 
         <div className="flex items-center gap-4">
-          <ScoreRing value={score} tone={tone} size={84} label="Perf" />
+          <ScoreRing value={score} tone={tone} size={88} label="Perf" />
           <div className="text-right">
             <p className="text-xs text-slate-400">Performance score</p>
           </div>
@@ -3074,7 +3151,7 @@ function PerformanceSection({
 
       <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/10">
         <div
-          className={`h-full rounded-full transition-all ${toneBg[tone]}`}
+          className={`h-full rounded-full transition-all duration-700 ${toneBg[tone]}`}
           style={{
             width: `${
               score === null ? 0 : Math.min(100, Math.max(0, score))
@@ -3107,6 +3184,15 @@ function PerformanceSection({
               ? "bg-red-500/10"
               : "bg-amber-500/10";
 
+          const metricBar =
+            metric.score === null
+              ? "bg-slate-500"
+              : good
+              ? "bg-emerald-500"
+              : needsImprovement
+              ? "bg-red-500"
+              : "bg-amber-500";
+
           const status =
             metric.score === null
               ? "Not rated"
@@ -3119,7 +3205,7 @@ function PerformanceSection({
           return (
             <div
               key={metric.id}
-              className="rounded-xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-white/20"
+              className="rounded-xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-white/20 hover:bg-white/[0.05]"
             >
               <div className="flex items-start justify-between gap-2">
                 <p className="text-sm font-medium text-slate-300">
@@ -3131,9 +3217,25 @@ function PerformanceSection({
                   {status}
                 </span>
               </div>
-              <p className={`mt-4 text-2xl font-bold ${metricColor}`}>
+              <p
+                className={`mt-4 text-2xl font-bold tabular-nums ${metricColor}`}
+              >
                 {metric.value}
               </p>
+
+              <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/10">
+                <div
+                  className={`h-full rounded-full ${metricBar}`}
+                  style={{
+                    width: `${
+                      metric.score === null
+                        ? 0
+                        : Math.min(100, Math.max(0, metric.score * 100))
+                    }%`,
+                  }}
+                />
+              </div>
+
               <p className="mt-3 text-xs leading-5 text-slate-500">
                 {metric.description}
               </p>
@@ -3189,16 +3291,16 @@ function AccessibilitySection({
       : ("red" as const);
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-[#111a2b] p-5 sm:p-7">
+    <section className={`${surface} p-5 sm:p-7`}>
       <div className="flex flex-wrap items-center justify-between gap-5">
         <div>
           <div className="flex items-center gap-2 text-purple-400">
             <Accessibility size={20} />
-            <span className="text-sm font-semibold">
-              ACCESSIBILITY ANALYSIS
+            <span className={`${eyebrow} text-purple-400`}>
+              Accessibility Analysis
             </span>
           </div>
-          <h4 className="mt-2 text-xl font-bold">Accessibility Audit</h4>
+          <h4 className={`mt-2 ${sectionTitle}`}>Accessibility Audit</h4>
           <p className="mt-1 text-sm text-slate-400">
             Automated accessibility checks powered by axe-core
           </p>
@@ -3208,7 +3310,7 @@ function AccessibilitySection({
           <ScoreRing
             value={accessibility.score}
             tone={tone}
-            size={84}
+            size={88}
             label="A11y"
           />
           <div className="text-right">
@@ -3219,7 +3321,7 @@ function AccessibilitySection({
 
       <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/10">
         <div
-          className={`h-full rounded-full transition-all ${toneBg[tone]}`}
+          className={`h-full rounded-full transition-all duration-700 ${toneBg[tone]}`}
           style={{
             width: `${Math.min(100, Math.max(0, accessibility.score))}%`,
           }}
@@ -3304,17 +3406,17 @@ function AccessibilityStat({
   color: "red" | "green" | "amber" | "purple";
 }) {
   const colors = {
-    red: "text-red-400 bg-red-500/10",
-    green: "text-emerald-400 bg-emerald-500/10",
-    amber: "text-amber-400 bg-amber-500/10",
-    purple: "text-purple-400 bg-purple-500/10",
+    red: "text-red-400 bg-red-500/10 ring-red-500/20",
+    green: "text-emerald-400 bg-emerald-500/10 ring-emerald-500/20",
+    amber: "text-amber-400 bg-amber-500/10 ring-amber-500/20",
+    purple: "text-purple-400 bg-purple-500/10 ring-purple-500/20",
   };
 
   return (
-    <div className="rounded-xl border border-white/5 bg-white/[0.03] p-4 transition hover:border-white/10">
+    <div className="rounded-xl border border-white/5 bg-white/[0.03] p-4 transition hover:border-white/10 hover:bg-white/[0.05]">
       <p className="text-xs text-slate-400">{label}</p>
       <p
-        className={`mt-2 inline-flex rounded-lg px-2.5 py-1 text-2xl font-bold ${colors[color]}`}
+        className={`mt-2 inline-flex rounded-lg px-2.5 py-1 text-2xl font-bold tabular-nums ring-1 ring-inset ${colors[color]}`}
       >
         {value}
       </p>
@@ -3331,6 +3433,14 @@ function AccessibilityIssueCard({ issue }: { issue: AccessibilityIssue }) {
     moderate: "bg-amber-500/10 text-amber-400 border-amber-500/20",
     minor: "bg-blue-500/10 text-blue-400 border-blue-500/20",
     unrated: "bg-slate-500/10 text-slate-400 border-slate-500/20",
+  };
+
+  const dotClasses: Record<string, string> = {
+    critical: "bg-red-400",
+    serious: "bg-orange-400",
+    moderate: "bg-amber-400",
+    minor: "bg-blue-400",
+    unrated: "bg-slate-400",
   };
 
   return (
@@ -3352,8 +3462,11 @@ function AccessibilityIssueCard({ issue }: { issue: AccessibilityIssue }) {
 
         <div className="flex items-center gap-3">
           <span
-            className={`rounded-full border px-3 py-1 text-xs font-semibold ${severityClasses[severity]}`}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${severityClasses[severity]}`}
           >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${dotClasses[severity]}`}
+            />
             {severity.toUpperCase()}
           </span>
           <ChevronDown
@@ -3363,7 +3476,7 @@ function AccessibilityIssueCard({ issue }: { issue: AccessibilityIssue }) {
         </div>
       </summary>
 
-      <div className="space-y-4 border-t border-white/10 p-4">
+      <div className="space-y-4 border-t border-white/10 bg-white/[0.015] p-4">
         <div>
           <p className="text-sm font-medium text-slate-200">{issue.help}</p>
           <p className="mt-2 text-sm leading-6 text-slate-400">
@@ -3474,7 +3587,7 @@ function SeoIssueCard({ issue }: { issue: SeoIssue }) {
 
   return (
     <div
-      className={`rounded-xl border border-white/10 border-l-4 bg-white/[0.03] p-4 transition hover:border-white/20 ${accent[issue.severity]}`}
+      className={`rounded-xl border border-white/10 border-l-4 bg-white/[0.03] p-4 transition hover:border-white/20 hover:bg-white/[0.05] ${accent[issue.severity]}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -3492,7 +3605,7 @@ function SeoIssueCard({ issue }: { issue: SeoIssue }) {
         {issue.description}
       </p>
 
-      <div className="mt-3 rounded-lg bg-blue-500/5 p-3">
+      <div className="mt-3 rounded-lg border border-blue-500/10 bg-blue-500/5 p-3">
         <div className="flex items-center gap-1.5">
           <Zap size={12} className="text-blue-400" />
           <p className="text-xs font-semibold text-blue-400">RECOMMENDATION</p>
@@ -3521,19 +3634,25 @@ function SummaryCard({
   color: "blue" | "purple" | "red" | "orange";
 }) {
   const colorClasses = {
-    blue: "bg-blue-500/10 text-blue-400",
-    purple: "bg-purple-500/10 text-purple-400",
-    red: "bg-red-500/10 text-red-400",
-    orange: "bg-orange-500/10 text-orange-400",
+    blue: "bg-blue-500/10 text-blue-400 ring-blue-500/20",
+    purple: "bg-purple-500/10 text-purple-400 ring-purple-500/20",
+    red: "bg-red-500/10 text-red-400 ring-red-500/20",
+    orange: "bg-orange-500/10 text-orange-400 ring-orange-500/20",
   };
 
   return (
-    <div className="group rounded-2xl border border-white/10 bg-[#111a2b] p-5 transition hover:-translate-y-0.5 hover:border-white/20 hover:shadow-lg hover:shadow-black/30">
+    <div
+      className={`group ${surface} p-5 transition duration-200 hover:-translate-y-0.5 hover:border-white/20 hover:shadow-xl hover:shadow-black/40`}
+    >
       <div className="flex items-center justify-between">
         <p className="text-sm text-slate-400">{label}</p>
-        <div className={`rounded-lg p-2 ${colorClasses[color]}`}>{icon}</div>
+        <div
+          className={`rounded-lg p-2 ring-1 ring-inset ${colorClasses[color]}`}
+        >
+          {icon}
+        </div>
       </div>
-      <p className="mt-4 text-3xl font-bold">{value}</p>
+      <p className="mt-4 text-3xl font-bold tabular-nums">{value}</p>
     </div>
   );
 }
@@ -3559,7 +3678,7 @@ function IssuePanel({
   emptyMessage: string;
 }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#111a2b] p-5">
+    <div className={`${surface} p-5`}>
       <div className="mb-5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <AlertCircle size={19} className="text-orange-400" />
