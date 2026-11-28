@@ -1,0 +1,14 @@
+
+{
+  "name": "auditor-ai",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/dashboard",
+    "apps/scanner"
+  ],
+  "scripts": {
+    "dev:dashboard": "npm run dev --workspace=apps/dashboard",
+    "dev:scanner": "npm run dev --workspace=apps/scanner"
+  }
+}
